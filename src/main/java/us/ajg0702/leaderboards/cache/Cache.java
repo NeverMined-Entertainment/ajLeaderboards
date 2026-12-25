@@ -429,6 +429,9 @@ public class Cache {
 			))) {
 				ps.executeUpdate();
 			}
+			if(plugin.getAntiBoostManager() != null) {
+				plugin.getAntiBoostManager().resetBoard(board);
+			}
 			plugin.getTopManager().fetchBoards();
 			plugin.getContextLoader().calculatePotentialContexts();
 			if(plugin.getTopManager().boardExists(board)) {
@@ -509,18 +512,25 @@ public class Cache {
 		String outputraw;
 		double output;
 		if(plugin.isShuttingDown()) return;
-		try {
-			outputraw = PlaceholderAPI.setPlaceholders(player, "%"+alternatePlaceholders(board)+"%")
-					.replaceAll(",", "");
-			output = plugin.getPlaceholderFormatter().toDouble(outputraw, board);
-			if(Double.isNaN(output)) throw new NumberFormatException("Placeholder returned NaN");
-			if(Double.isInfinite(output)) throw new NumberFormatException("Placeholder returned Infinite");
-		} catch(NumberFormatException e) {
-			if(debug) Debug.info("Placeholder %"+board+"% for "+player.getName()+" returned a non-number! Ignoring it. Message: " + e);
-			return;
-		} catch(Exception e) {
-			plugin.getLogger().log(Level.WARNING, "Placeholder %"+board+"% for player "+player.getName()+" threw an error:", e);
-			return;
+		Double antiBoostOverride = plugin.getAntiBoostManager() != null
+				? plugin.getAntiBoostManager().getOverrideValue(board, player)
+				: null;
+		if(antiBoostOverride != null) {
+			output = antiBoostOverride;
+		} else {
+			try {
+				outputraw = PlaceholderAPI.setPlaceholders(player, "%"+alternatePlaceholders(board)+"%")
+						.replaceAll(",", "");
+				output = plugin.getPlaceholderFormatter().toDouble(outputraw, board);
+				if(Double.isNaN(output)) throw new NumberFormatException("Placeholder returned NaN");
+				if(Double.isInfinite(output)) throw new NumberFormatException("Placeholder returned Infinite");
+			} catch(NumberFormatException e) {
+				if(debug) Debug.info("Placeholder %"+board+"% for "+player.getName()+" returned a non-number! Ignoring it. Message: " + e);
+				return;
+			} catch(Exception e) {
+				plugin.getLogger().log(Level.WARNING, "Placeholder %"+board+"% for player "+player.getName()+" threw an error:", e);
+				return;
+			}
 		}
 		if(debug) Debug.info("Placeholder "+board+" for "+player.getName()+" returned "+output);
 

@@ -39,6 +39,9 @@ public class Reload extends SubCommand {
 
             plugin.getMessages().reload();
             plugin.getSignManager().reload();
+            if(plugin.getAntiBoostManager() != null) {
+                plugin.getAntiBoostManager().reload();
+            }
 
             plugin.reloadInterval();
             Debug.setDebug(plugin.getAConfig().getBoolean("debug"));

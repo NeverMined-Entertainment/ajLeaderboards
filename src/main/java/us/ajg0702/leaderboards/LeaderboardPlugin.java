@@ -29,6 +29,9 @@ import us.ajg0702.leaderboards.boards.TopManager;
 import us.ajg0702.leaderboards.cache.Cache;
 import us.ajg0702.leaderboards.cache.ExtraManager;
 import us.ajg0702.leaderboards.commands.main.MainCommand;
+import us.ajg0702.leaderboards.custom.AntiBoostListener;
+import us.ajg0702.leaderboards.custom.AntiBoostManager;
+import us.ajg0702.leaderboards.custom.SnapshotManager;
 import us.ajg0702.leaderboards.displays.armorstands.ArmorStandManager;
 import us.ajg0702.leaderboards.displays.heads.HeadManager;
 import us.ajg0702.leaderboards.displays.lpcontext.LuckpermsContextLoader;
@@ -77,6 +80,8 @@ public class LeaderboardPlugin extends JavaPlugin {
     private ArmorStandManager armorStandManager;
     private LuckpermsContextLoader contextLoader;
     private ResetSaver resetSaver;
+    private SnapshotManager snapshotManager;
+    private AntiBoostManager antiBoostManager;
     private final Exporter exporter = new Exporter(this);
     private final PlaceholderFormatter placeholderFormatter = new PlaceholderFormatter(this);
 
@@ -198,6 +203,8 @@ public class LeaderboardPlugin extends JavaPlugin {
         armorStandManager = new ArmorStandManager(this);
 
         resetSaver = new ResetSaver(this);
+        snapshotManager = new SnapshotManager(this);
+        antiBoostManager = new AntiBoostManager(this);
 
         cache = new Cache(this);
 
@@ -237,6 +244,11 @@ public class LeaderboardPlugin extends JavaPlugin {
 
         Bukkit.getPluginManager().registerEvents(new Listeners(this), this);
 
+        antiBoostManager.init();
+        Bukkit.getPluginManager().registerEvents(new AntiBoostListener(antiBoostManager), this);
+        getScheduler().runTaskTimerAsynchronously(antiBoostManager::tickOnlinePlayers, 20, 20);
+        getScheduler().runTaskTimerAsynchronously(() -> antiBoostManager.saveData(false), 5 * 60 * 20, 5 * 60 * 20);
+
         if(config.getBoolean("enable-updater")) {
             updateManager = new UpdateManager(utilsLogger, getDescription().getVersion(), "ajLeaderboards", "ajLeaderboards", null, getDataFolder().getParentFile(), "ajLeaderboards update");
         }
@@ -266,6 +278,7 @@ public class LeaderboardPlugin extends JavaPlugin {
     public void onDisable() {
         boolean fastShutdown = getAConfig().getBoolean("fast-shutdown");
         shuttingDown = true;
+        if(antiBoostManager != null) antiBoostManager.saveData(true);
         if(getContextLoader() != null) getContextLoader().checkReload(false);
         getScheduler().cancelTasks();
         scheduledExecutorService.shutdown();
@@ -617,6 +630,14 @@ public class LeaderboardPlugin extends JavaPlugin {
 
     public boolean isShuttingDown() {
         return shuttingDown;
+    }
+
+    public SnapshotManager getSnapshotManager() {
+        return snapshotManager;
+    }
+
+    public AntiBoostManager getAntiBoostManager() {
+        return antiBoostManager;
     }
 
     private long lastTimeAlert = 0;
