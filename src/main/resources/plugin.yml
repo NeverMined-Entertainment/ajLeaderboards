@@ -4,7 +4,7 @@ main: us.ajg0702.leaderboards.LeaderboardPlugin
 folia-supported: true
 author: ajgeiss0702
 depend: [PlaceholderAPI]
-softdepend: [Vault, SkinsRestorer]
+softdepend: [Vault, SkinsRestorer, Afk, Essentials]
 description: Leaderboards for your server
 api-version: 1.13
 commands:
@@ -15,4 +15,7 @@ commands:
 permissions:
    ajleaderboards.use:
       description: Allows you to set up the plugin
+      default: op
+   ajleaderboards.fix:
+      description: Allows fixing (snapshotting) leaderboards
       default: op

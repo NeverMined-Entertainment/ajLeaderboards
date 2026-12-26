@@ -1,0 +1,66 @@
+# Настройки системы анти-накрутки и фиксации топов (HotMine)
+
+snapshots:
+  # Сколько позиций фиксировать по умолчанию при /ajlb fix
+  default-limit: 10
+  # Тип периода по умолчанию: ALLTIME, HOURLY, DAILY, WEEKLY, MONTHLY, YEARLY
+  default-timed-type: "ALLTIME"
+
+kills:
+  # Включить защиту от накрутки убийств
+  enabled: true
+  # Доски ajLeaderboards, для которых подставляется честный счетчик убийств
+  boards:
+    - "statistic_player_kills"
+  # При первом учете игрока подтянуть его текущее значение из кэша ajLeaderboards
+  # (на чистом вайпе кэш пустой -> старт с 0)
+  seed-from-existing-cache: true
+  # Не засчитывать убийства игроков с тем же IP
+  block-same-ip: true
+  # Минимальный интервал (в секундах) между зачетными убийствами одного и того же игрока (300 = 5 мин)
+  victim-cooldown-seconds: 300
+  # Максимум зачетных убийств одного и того же игрока за окно victim-window-seconds
+  max-kills-per-victim-window: 3
+  victim-window-seconds: 3600
+  # Максимум зачетных убийств одного и того же игрока за сутки (24ч)
+  max-kills-per-victim-day: 5
+  # Блокировать взаимный фарм (A убил B, затем B убил A в пределах окна)
+  block-ping-pong: true
+  ping-pong-window-seconds: 120
+  # Минимальное число надетых частей брони на жертве (0 = отключено)
+  min-victim-armor-pieces: 0
+  # Логировать отклоненные убийства в консоль
+  debug: false
+
+activity:
+  # Включить защиту от накрутки активности (анти-АФК + защита от модов на камеру/макросы)
+  enabled: true
+  # Доски ajLeaderboards, для которых подставляется честный счетчик активности (в секундах)
+  boards:
+    - "statistic_time_played"
+  # При первом учете игрока подтянуть текущее значение из кэша ajLeaderboards
+  seed-from-existing-cache: true
+  # Через сколько секунд бездействия останавливать счетчик отыгранного времени (120 = 2 минуты)
+  inactivity-timeout-seconds: 120
+  # Игнорировать чистое вращение камеры (yaw/pitch) без смены блока (защита от AntiAFK-модов)
+  ignore-camera-only-movement: true
+  # Не засчитывать движение в воде/лаве и в транспорте (АФК-бассейны, вагонетки, лодки)
+  ignore-liquid-and-vehicle-movement: true
+  # Минимальное расстояние по горизонтали от точки якоря, чтобы ходьба засчиталась за активность
+  min-move-distance: 6.0
+  # Минимальный разброс (bounding box по X или Z) за окно, чтобы отсечь бег по кругу / шаг вперед-назад
+  min-move-box-span: 6
+  # Минимальное число уникальных блоков в окне движения
+  min-unique-blocks: 6
+  # Максимум минут подряд, когда одна только ходьба (без кликов/блоков/чата/боя/инвентаря)
+  # может продлевать активность (0 = без ограничения)
+  max-move-only-minutes: 5
+  # Команды, ввод которых сразу переводит счетчик игрока в паузу АФК
+  afk-commands:
+    - "afk"
+    - "essentials:afk"
+    - "afk:afk"
+  # Интеграция с плагином Afk (org.bigcraft.afk) и Essentials AFK
+  hook-afk-plugin: true
+  # Логировать переходы в АФК / отклонения движения
+  debug: false
